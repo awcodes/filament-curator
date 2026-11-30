@@ -36,7 +36,7 @@ To have images follow their media, store each one's key in the image's `data-id`
 AttachCuratorMediaPlugin::make()->storeMediaIds()
 ```
 
-Filament reads `data-id` through the editor's file attachment provider, so the plugin then supplies `CuratorFileAttachmentProvider`. Each time the content is edited or rendered, the provider looks the key up in the library and gives the image the media's current URL. A key naming media that has been deleted, or that isn't public, gets no URL. Images uploaded, dropped or pasted into the editor are added to the library through the same checks as the picker's uploads (detected file type, SVG sanitizing, size), and stored publicly.
+Filament reads `data-id` through the editor's file attachment provider, so the plugin then supplies `CuratorFileAttachmentProvider`. Each time the content is edited or rendered, the provider looks the key up in the library and gives the image the media's current URL. A key naming media that has been deleted, or that isn't public, gets no URL. From Filament 4.17.3 and 5.12.3, saving the content in the editor also clears the `src` stored for that image. Images uploaded, dropped or pasted into the editor are added to the library through the same checks as the picker's uploads (detected file type, SVG sanitizing, size), and stored publicly.
 
 Filament takes the provider from the plugin wherever it reads the plugins on their own: a model's rich content attribute, and `RichContentRenderer`. Render with the same plugin so the URLs are filled in:
 

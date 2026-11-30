@@ -246,7 +246,10 @@ test('the editor keeps the stored src of every shape without media ids', functio
     'json column' => RichJsonPost::class,
 ]);
 
-test('with media ids the editor refreshes the src of public media and keeps the stored src of the rest', function (string $model) {
+// Since Filament 4.17.3 / 5.12.3 the editor no longer falls back to the stored src when the attachment provider
+// resolves no url, so an image of private or missing media loses its src when the content is edited and saved. The
+// renderer already left that src out.
+test('with media ids the editor refreshes the src of public media and drops the src of the rest', function (string $model) {
     RichPost::$storeMediaIds = true;
 
     $public = richShapesMedia();
@@ -261,13 +264,11 @@ test('with media ids the editor refreshes the src of public media and keeps the 
 
     $component = Livewire::test(RichEditorForm::class, ['record' => $post->fresh()]);
 
-    $stale = 'https://old.example.com/storage/media/inserted.jpg';
-
     expect(array_column(richShapesImageAttrs($component->get('data.content')), 'src'))->toBe([
         richShapesCurrentUrl(),
         '/storage/media/inserted.jpg',
-        $stale,
-        $stale,
+        null,
+        null,
     ]);
 
     $component->call('save');
@@ -275,11 +276,11 @@ test('with media ids the editor refreshes the src of public media and keeps the 
     $saved = $component->get('saved');
 
     $storage === 'json'
-        ? expect(array_column(richShapesImageAttrs($saved), 'src'))->toBe([richShapesCurrentUrl(), '/storage/media/inserted.jpg', $stale, $stale])
+        ? expect(array_column(richShapesImageAttrs($saved), 'src'))->toBe([richShapesCurrentUrl(), '/storage/media/inserted.jpg', null, null])
         : expect($saved)->toBe('<p><img src="' . richShapesCurrentUrl() . '" alt="Dusk" title="Mountain dusk" data-id="' . $public->getKey() . '">'
             . richShapesImageHtml('B', null)
-            . richShapesImageHtml('A', $private->getKey())
-            . richShapesImageHtml('A', 999) . '</p>');
+            . '<img alt="Dusk" title="Mountain dusk" data-id="' . $private->getKey() . '">'
+            . '<img alt="Dusk" title="Mountain dusk" data-id="999"></p>');
 })->with([
     'html column' => RichPost::class,
     'json column' => RichJsonPost::class,

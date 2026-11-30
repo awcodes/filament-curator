@@ -13,8 +13,8 @@ class CreateMedia extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        if (blank($data['title'])) {
-            $data['title'] = pathinfo((string) $data['originalFilename'], PATHINFO_FILENAME);
+        if (blank($data['title'] ?? null)) {
+            $data['title'] = pathinfo((string) ($data['originalFilename'] ?? null), PATHINFO_FILENAME);
         }
 
         unset($data['originalFilename']);
