@@ -251,6 +251,19 @@ test('a manual crop from the glide builder cuts out the given rectangle', functi
     imagickBaselineAssertColors(imagickBaselineQuadrants($image), array_fill(0, 4, IMAGICK_BASELINE_YELLOW), 0);
 });
 
+test('an orientation parameter turns the image counter-clockwise by that many degrees', function (int $orientation, array $colors) {
+    imagickBaselineQuadrantsMedia();
+
+    $image = imagickBaselineServe($this->get(Glide::getUrl('media/quadrants.png', ['or' => $orientation])), 'image/png');
+
+    expect(imagickBaselineSize($image))->toBe([20, 40]);
+
+    imagickBaselineAssertColors(imagickBaselineQuadrants($image), $colors, 0);
+})->with([
+    'or=90' => [90, [IMAGICK_BASELINE_GREEN, IMAGICK_BASELINE_YELLOW, IMAGICK_BASELINE_RED, IMAGICK_BASELINE_BLUE]],
+    'or=270' => [270, [IMAGICK_BASELINE_BLUE, IMAGICK_BASELINE_RED, IMAGICK_BASELINE_YELLOW, IMAGICK_BASELINE_GREEN]],
+]);
+
 test('format conversion changes the content type and keeps the pixels', function (string $format, string $contentType, int $delta) {
     imagickBaselineQuadrantsMedia();
 
