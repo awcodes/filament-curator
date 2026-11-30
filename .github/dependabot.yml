@@ -98,8 +98,8 @@ updates:
   # there: these entries lose their target-branch and the ones above gain
   # `target-branch: "5.x"`.
   #
-  # The Glide ignore stays until 6.x moves to Glide 4 and Intervention 4 in one
-  # deliberate PR, which removes it. cropperjs 2 is planned for 6.x, so it isn't ignored.
+  # 6.x requires Glide 4 and Intervention 4 directly, and adopts cropperjs 2, so
+  # neither is ignored here.
   - package-ecosystem: composer
     directory: "/"
     target-branch: "6.x"
@@ -110,9 +110,6 @@ updates:
     cooldown:
       default-days: 7
       semver-major-days: 14
-    ignore:
-      - dependency-name: "league/glide"
-        versions: [">=4.0"]
     groups:
       dev-dependencies:
         dependency-type: development
