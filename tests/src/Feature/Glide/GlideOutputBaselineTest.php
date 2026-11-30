@@ -207,6 +207,25 @@ test('a manual crop from the glide builder cuts out the given rectangle', functi
     glideOutputBaselineAssertColors(glideOutputBaselineQuadrants($decoded['image']), array_fill(0, 4, GLIDE_BASELINE_YELLOW), 0);
 });
 
+// Glide 3 hands `or` to intervention/image 3's rotate(), which turns counter-clockwise, so or=90 is a quarter
+// turn to the left. Only the URL is pinned in GlideUrlBaselineTest, so this keeps the direction pinned.
+test('an orientation parameter turns the image counter-clockwise by that many degrees', function (int $orientation, array $colors) {
+    glideOutputBaselineMedia();
+
+    $response = $this->get(Glide::getUrl('media/quadrants.png', ['or' => $orientation]));
+
+    $response->assertOk()->assertHeader('Content-Type', 'image/png');
+
+    $decoded = glideOutputBaselineDecode($response);
+
+    expect([$decoded['width'], $decoded['height']])->toBe([20, 40]);
+
+    glideOutputBaselineAssertColors(glideOutputBaselineQuadrants($decoded['image']), $colors, 0);
+})->with([
+    'or=90' => [90, [GLIDE_BASELINE_GREEN, GLIDE_BASELINE_YELLOW, GLIDE_BASELINE_RED, GLIDE_BASELINE_BLUE]],
+    'or=270' => [270, [GLIDE_BASELINE_BLUE, GLIDE_BASELINE_RED, GLIDE_BASELINE_YELLOW, GLIDE_BASELINE_GREEN]],
+]);
+
 test('format conversion changes the content type and keeps the pixels', function (string $format, string $contentType, int $delta) {
     glideOutputBaselineMedia();
 
