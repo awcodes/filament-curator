@@ -31,7 +31,11 @@ npm run build           # Production build
 
 ## Architecture
 
-This is a **Filament plugin** — a Laravel Composer package, not a standalone app. The `5.x` branch serves Filament 4 and 5 from a single line (`"filament/filament": "^4.0|^5.0"`), so all new work goes straight onto `5.x`; the `4.x` branch is superseded and there is no forward-merge. The entry points are:
+This is a **Filament plugin** — a Laravel Composer package, not a standalone app.
+
+**Branches.** `6.x` is the next major, in development: PHP `^8.4`, Laravel `^13.0`, Filament `^5.0` only. `5.x` is the default branch and the current release line, serving Filament 4 and 5 on Laravel 12 and 13. The two are maintained side by side with no merging between them. A fix that applies to both lands on `5.x` first and is cherry-picked forward. `4.x` and `3.x` are legacy lines. Pull requests for v6 work target `6.x`.
+
+The entry points are:
 
 - **`CuratorPlugin`** — registered with Filament panels via `CuratorPlugin::make()`. Holds the media resource's panel settings (labels, navigation, the curations and file swap tabs). It doesn't forward anything to the facades, and only the resource and its pages read it.
 - **`CuratorServiceProvider`** — registers the managers behind the facades (as singletons), routes, config, views, Blade and Livewire components. It registers no migrations: `curator:install` copies the migration stub into the app.
@@ -61,11 +65,11 @@ Uploaded files are stored via Laravel's filesystem (`disk` + `directory` columns
 
 ### Testing
 
-Tests use **Pest 4.x** and live in `tests/src/Unit/` and `tests/src/Feature/`. All tests extend `Awcodes\Curator\Tests\TestCase` which boots Orchestra Testbench with an in-memory SQLite database.
+Tests use **Pest 5.x** (PHPUnit 13) and live in `tests/src/Unit/` and `tests/src/Feature/`. All tests extend `Awcodes\Curator\Tests\TestCase` which boots Orchestra Testbench with an in-memory SQLite database.
 
 ### CI
 
-CI runs on the shared baseline in [`awcodes/.github`](https://github.com/awcodes/.github), called from `ci.yml` (the legacy `4.x` branch keeps its own `ci-filament-4.yml`). It reports four checks — `Tests`, `Lint`, `Static Analysis`, `Reformat` — mirroring `composer test`, so run that locally before pushing.
+CI runs on the shared baseline in [`awcodes/.github`](https://github.com/awcodes/.github), called from `ci.yml`. Each branch's `ci.yml` triggers only for that branch, and 6.x's matrix covers PHP 8.4 and 8.5 on Laravel 13, plus a prefer-lowest row. It reports four checks — `Tests`, `Lint`, `Static Analysis`, `Reformat` — mirroring `composer test`, so run that locally before pushing.
 
 A fifth check, `Assets`, is a local job in `ci.yml` rather than part of the shared baseline. `resources/dist` is committed and shipped, so it rebuilds with `npm ci && npm run build` and fails if the result differs from what's committed — run `npm run build` and commit the output whenever you touch `resources/js`. (Don't confuse this with the shared workflow's `run-build` input, which builds assets for test suites that need them and checks nothing; Curator leaves it `false`.)
 

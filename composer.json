@@ -22,9 +22,10 @@
     }
   ],
   "require": {
-    "php": "^8.2",
+    "php": "^8.4",
     "enshrined/svg-sanitize": "^0.22|^1.0",
-    "filament/filament": "^4.0|^5.0",
+    "filament/filament": "^5.0",
+    "illuminate/database": "^13.0",
     "league/glide": "^3.0",
     "spatie/laravel-package-tools": "^1.15.0"
   },
@@ -33,13 +34,19 @@
     "larastan/larastan": "^3.0",
     "laravel/pint": "^1.0",
     "nunomaduro/collision": "^8.0",
-    "orchestra/testbench": "^9.0|^10.0|^11.0",
-    "pestphp/pest": "^4.0",
-    "pestphp/pest-plugin-arch": "^4.0",
-    "pestphp/pest-plugin-laravel": "^4.0",
-    "pestphp/pest-plugin-livewire": "^4.0",
+    "orchestra/testbench": "^11.0",
+    "pestphp/pest": "^5.0",
+    "pestphp/pest-plugin-arch": "^5.0",
+    "pestphp/pest-plugin-laravel": "^5.0",
+    "pestphp/pest-plugin-livewire": "^5.0",
     "rector/rector": "^2.0",
     "spatie/laravel-ray": "^1.26"
+  },
+  "suggest": {
+    "ext-exif": "Reads EXIF orientation and metadata from uploaded images.",
+    "ext-imagick": "Lets Glide and curations use the Imagick driver instead of GD.",
+    "lara-zeus/spatie-translatable": "Filament integration for translatable media fields (^2.0), with spatie/laravel-translatable.",
+    "spatie/laravel-translatable": "Stores translated alt text, titles, captions and descriptions."
   },
   "autoload": {
     "files": [
