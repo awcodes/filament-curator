@@ -7,6 +7,8 @@ namespace Awcodes\Curator\Image\Processors;
 use Awcodes\Curator\Image\EncodedImage;
 use Awcodes\Curator\Image\Region;
 use Intervention\Image\Direction;
+use Intervention\Image\Drivers\Gd\Driver as GdDriver;
+use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
 use Intervention\Image\Interfaces\ImageInterface;
 
 /**
@@ -37,6 +39,20 @@ final readonly class WorkingImage
      */
     public function renderRegion(Region $region): self
     {
+        if (! $region->isQuarterTurn() && $this->image->driver() instanceof GdDriver) {
+            foreach ($this->image->core() as $frame) {
+                $frame->setNative(GdRegionResampler::resample($frame->native(), $region));
+            }
+
+            return $this;
+        }
+
+        if (! $region->isQuarterTurn() && $this->image->driver() instanceof ImagickDriver) {
+            ImagickRegionRenderer::render($this->image->core()->native(), $region);
+
+            return $this;
+        }
+
         $sourceWidth = $this->image->width();
         $sourceHeight = $this->image->height();
 
