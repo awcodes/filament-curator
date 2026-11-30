@@ -3,7 +3,7 @@ name: CI
 on:
   push:
     branches:
-      - 5.x
+      - 6.x
     paths:
       - "src/**"
       - "config/**"
@@ -32,7 +32,7 @@ on:
       - ".github/dependabot.yml"
   pull_request:
     branches:
-      - 5.x
+      - 6.x
     paths:
       - "src/**"
       - "config/**"
@@ -60,9 +60,12 @@ on:
       # merge without an admin override. A Dependabot config change is one.
       - ".github/dependabot.yml"
 
-# 5.x serves both Filament majors from one branch, so one caller covers both: the
-# matrix pins filament/filament per row and the shared workflow installs it before
-# running the suite. The legacy 4.x branch keeps its own ci-filament-4.yml.
+# 6.x supports Filament 5 and Laravel 13 only. 5.x keeps its own ci.yml for
+# Filament 4 and Laravel 12, so each branch's triggers name only that branch.
+#
+# The prefer-lowest row tests the lowest versions Composer will install. Composer
+# skips releases with open security advisories, so that row resolves above the
+# declared floors (for example, Laravel 13.40 rather than 13.0).
 jobs:
   ci:
     uses: awcodes/.github/.github/workflows/filament-plugin.yml@ad63f1536b965fed92274516cb81f172b1d60e1a # v1.4.3
@@ -71,11 +74,7 @@ jobs:
         [
           {"php":"8.5","laravel":"13.*","filament":"5.*","testbench":"11.*","dependencies":"prefer-stable"},
           {"php":"8.4","laravel":"13.*","filament":"5.*","testbench":"11.*","dependencies":"prefer-stable"},
-          {"php":"8.5","laravel":"12.*","filament":"5.*","testbench":"10.*","dependencies":"prefer-stable"},
-          {"php":"8.4","laravel":"12.*","filament":"5.*","testbench":"10.*","dependencies":"prefer-stable"},
-          {"php":"8.3","laravel":"12.*","filament":"5.*","testbench":"10.*","dependencies":"prefer-stable"},
-          {"php":"8.4","laravel":"12.*","filament":"4.*","testbench":"10.*","dependencies":"prefer-stable"},
-          {"php":"8.3","laravel":"12.*","filament":"4.*","testbench":"10.*","dependencies":"prefer-stable"}
+          {"php":"8.4","laravel":"13.*","filament":"5.*","testbench":"11.*","dependencies":"prefer-lowest"}
         ]
       run-tests: true
       run-lint: true

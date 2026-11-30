@@ -834,14 +834,14 @@ class CuratorPicker extends Field
      */
     protected function isUnconditionallyVisible(Schema | Component $node): bool
     {
-        $hidden = property_exists($node, 'isHidden') ? (new ReflectionProperty($node, 'isHidden'))->getValue($node) : false;
-        $visible = property_exists($node, 'isVisible') ? (new ReflectionProperty($node, 'isVisible'))->getValue($node) : true;
+        $hidden = property_exists($node, 'isHidden') ? new ReflectionProperty($node, 'isHidden')->getValue($node) : false;
+        $visible = property_exists($node, 'isVisible') ? new ReflectionProperty($node, 'isVisible')->getValue($node) : true;
 
         if ($hidden !== false || $visible !== true) {
             return false;
         }
 
-        $declaringClass = (new ReflectionMethod($node, 'isHidden'))->getDeclaringClass()->getName();
+        $declaringClass = new ReflectionMethod($node, 'isHidden')->getDeclaringClass()->getName();
 
         return in_array($declaringClass, [Component::class, Schema::class], true);
     }

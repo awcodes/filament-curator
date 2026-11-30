@@ -235,12 +235,6 @@ class RepairExtensionsCommand extends Command
             return true;
         }
 
-        foreach (MimeTypes::getDefault()->getMimeTypes($extension) as $type) {
-            if (Curator::isUnsafeInlineMimeType($type)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(MimeTypes::getDefault()->getMimeTypes($extension), fn (string $type) => Curator::isUnsafeInlineMimeType($type));
     }
 }

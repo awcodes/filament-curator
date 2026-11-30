@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
      *
      * @var array<string, array{title: string, alt: string, caption: string}>
      */
-    private const MEDIA = [
+    private const array MEDIA = [
         'paper-bands' => [
             'title' => 'Paper bands',
             'alt' => 'Layered teal and amber paper bands',

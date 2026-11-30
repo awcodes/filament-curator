@@ -409,13 +409,7 @@ class Media extends Model
             return false;
         }
 
-        foreach (explode('/', $path) as $segment) {
-            if (in_array($segment, ['', '.', '..'], true)) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all(explode('/', $path), fn ($segment): bool => ! in_array($segment, ['', '.', '..'], true));
     }
 
     /**

@@ -154,7 +154,7 @@ class Uploader extends FileUpload
         if (
             $generator &&
             class_exists($generator) &&
-            (new ReflectionClass($generator))->implementsInterface(PathGenerator::class)
+            new ReflectionClass($generator)->implementsInterface(PathGenerator::class)
         ) {
             $path = App::make($generator)->getPath($path);
         }
