@@ -70,7 +70,10 @@ class MediaForm
                                 Tab::make(trans('curator::forms.sections.replace'))
                                     ->visible(fn () => CuratorPlugin::get()->supportsFileSwap())
                                     ->schema([
+                                        // This uploader is hidden on create, and Filament forgets the file names
+                                        // path of a hidden upload field, which would drop the create uploader's.
                                         App::make(config('curator.resource.schemas.form'))::getUploaderField()
+                                            ->storeFileNamesIn(null)
                                             ->helperText(trans('curator::forms.sections.upload_new_helper')),
                                     ]),
                             ]),
