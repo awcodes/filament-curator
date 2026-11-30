@@ -7,6 +7,8 @@ namespace Awcodes\Curator\Config;
 use Awcodes\Curator\Config\Concerns\HasGliderFallbacks;
 use Awcodes\Curator\Glide\GliderFallback;
 use Awcodes\Curator\Glide\SymfonyResponseFactory;
+use Awcodes\Curator\Image\Processors\Glide\Orientation;
+use Awcodes\Curator\Image\Processors\ImageProcessor;
 use Awcodes\Curator\Models\Media;
 use Closure;
 use DateTimeInterface;
@@ -14,6 +16,8 @@ use Exception;
 use Filament\Support\Concerns\EvaluatesClosures;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use League\Glide\Api\Api;
+use League\Glide\Manipulators\Orientation as GlideOrientation;
 use League\Glide\Server;
 use League\Glide\ServerFactory;
 use League\Glide\Urls\UrlBuilderFactory;
@@ -73,19 +77,34 @@ class GlideManager
      * the controller passes a path relative to the disk, and Glide would strip
      * a leading base_url from it and serve a different file for media stored
      * in a directory of that name.
+     *
+     * Every server reads and writes pixels through the image processor's
+     * manager, so Glide always uses the same driver as uploads and curations,
+     * and strips metadata from what it serves.
      */
     public function getServer(?string $disk = null): Server
     {
         if (! isset($this->serverConfig)) {
-            return ServerFactory::create($this->getDefaultServerConfig($disk));
+            return $this->useImageProcessor(ServerFactory::create($this->getDefaultServerConfig($disk)));
         }
 
         // The response factory needs the current request, so a config set once at boot gets a fresh one per call.
-        return ServerFactory::create([
+        return $this->useImageProcessor(ServerFactory::create([
             'response' => new SymfonyResponseFactory(app('request')),
             ...$this->serverConfig,
             'base_url' => '',
-        ]);
+        ]));
+    }
+
+    /**
+     * The image driver: `curator.image.driver` when it is set, otherwise the
+     * `driver` of a server config registered through serverConfig(), otherwise GD.
+     *
+     * @return string|array<string, mixed>
+     */
+    public function getImageDriver(): string | array
+    {
+        return config('curator.image.driver') ?? $this->serverConfig['driver'] ?? 'gd';
     }
 
     public function getBasePath(): string
@@ -208,6 +227,21 @@ class GlideManager
         }
 
         return '.cache/.disks/' . Str::slug($disk) . '-' . substr(hash('xxh3', $disk), 0, 8);
+    }
+
+    protected function useImageProcessor(Server $server): Server
+    {
+        $api = $server->getApi();
+
+        if ($api instanceof Api) {
+            $api->setImageManager(app(ImageProcessor::class)->imageManager());
+            $api->setManipulators(array_map(
+                fn (object $manipulator): object => $manipulator instanceof GlideOrientation ? new Orientation : $manipulator,
+                $api->getManipulators(),
+            ));
+        }
+
+        return $server;
     }
 
     protected function buildSignedUrl(string $path, array $params): string

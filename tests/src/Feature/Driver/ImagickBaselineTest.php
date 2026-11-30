@@ -192,7 +192,7 @@ function imagickBaselineCurate(Media $media, array $crop): GdImage
 }
 
 test('the configured server reads images with the imagick driver', function () {
-    expect(Glide::getServer()->getApi()->getImageManager()->driver())->toBeInstanceOf(ImagickDriver::class);
+    expect(Glide::getServer()->getApi()->getImageManager()->driver)->toBeInstanceOf(ImagickDriver::class);
 });
 
 test('an untransformed png is served as the original png', function () {
@@ -322,13 +322,15 @@ test('glide serves an exif rotated jpeg upright', function (string $fixture, arr
     'orientation 3 resized by width' => ['exif/orientation-3.jpg', ['w' => 24], [24, 16], [IMAGICK_BASELINE_YELLOW, IMAGICK_BASELINE_BLUE, IMAGICK_BASELINE_GREEN, IMAGICK_BASELINE_RED]],
 ]);
 
-// Differs from GD, which writes no EXIF at all: Imagick keeps an EXIF block with the orientation reset to 1.
-test('glide output for an exif rotated jpeg is tagged with the upright orientation', function () {
+// Re-pinned for 6.x: every encode strips metadata, so Imagick output, like GD's, carries no EXIF block. On 5.x it
+// kept the block, with the orientation reset to 1.
+test('glide output for an exif rotated jpeg carries no exif block', function () {
     $media = imagickBaselineMedia('exif/orientation-6.jpg');
 
     $content = $this->get(Glide::getUrl($media->path, ['w' => 16]))->streamedContent();
 
-    expect(exif_read_data('data://image/jpeg;base64,' . base64_encode($content))['Orientation'])->toBe(1);
+    expect(str_contains($content, "Exif\0\0"))->toBeFalse()
+        ->and(@exif_read_data('data://image/jpeg;base64,' . base64_encode($content)) ?: [])->not->toHaveKey('Orientation');
 });
 
 test('a curation of an exif rotated jpeg measures the crop on the upright image', function (string $fixture, array $crop, array $size, array $samples) {

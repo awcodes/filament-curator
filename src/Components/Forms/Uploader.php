@@ -8,7 +8,7 @@ use Awcodes\Curator\Concerns\CanGeneratePaths;
 use Awcodes\Curator\Concerns\CanNormalizePaths;
 use Awcodes\Curator\Enums\MimeType;
 use Awcodes\Curator\Facades\Curator;
-use Awcodes\Curator\Facades\Glide;
+use Awcodes\Curator\Image\Processors\ImageProcessor;
 use Awcodes\Curator\Models\Media;
 use Awcodes\Curator\PathGenerators\Contracts\PathGenerator;
 use Closure;
@@ -94,17 +94,15 @@ class Uploader extends FileUpload
         }
 
         if (Curator::isResizable($extension)) {
-            if (Curator::isUsingCloudDisk()) {
-                $content = $file->get();
-            } else {
-                $content = $file->getRealPath();
-            }
+            $processor = App::make(ImageProcessor::class);
 
-            $manager = Glide::getServer()->getApi()->getImageManager();
-            $image = $manager->read($content);
-            $width = $image->width();
-            $height = $image->height();
-            $exif = $image->exif()->toArray();
+            $facts = Curator::isUsingCloudDisk()
+                ? $processor->inspect((string) $file->get())
+                : $processor->inspectFile($file->getRealPath());
+
+            $width = $facts->width;
+            $height = $facts->height;
+            $exif = $facts->exif;
         }
 
         $filename = App::make(Media::class)::uniqueName($this->getDiskName(), $this->getDirectory(), (string) $filename, $extension);

@@ -13,6 +13,8 @@ use Awcodes\Curator\Components\Modals\CuratorPanel;
 use Awcodes\Curator\Config\CurationManager;
 use Awcodes\Curator\Config\CuratorManager;
 use Awcodes\Curator\Config\GlideManager;
+use Awcodes\Curator\Image\Processors\ImageProcessor;
+use Awcodes\Curator\Image\Processors\InterventionImageProcessor;
 use Awcodes\Curator\Models\Media;
 use Awcodes\Curator\Resources\Media\MediaResource;
 use Awcodes\Curator\Resources\Media\Pages\CreateMedia;
@@ -89,6 +91,11 @@ class CuratorServiceProvider extends PackageServiceProvider
                     : new $manager(),
             );
         }
+
+        $this->app->bind(
+            abstract: ImageProcessor::class,
+            concrete: fn (): ImageProcessor => new InterventionImageProcessor($this->app->make(GlideManager::class)->getImageDriver()),
+        );
 
         $this->app->bind(
             abstract: Media::class,

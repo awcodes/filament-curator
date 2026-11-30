@@ -7,6 +7,7 @@ namespace Awcodes\Curator\Http\Controllers;
 use Awcodes\Curator\Config\GlideManager;
 use Awcodes\Curator\Enums\MimeType;
 use Awcodes\Curator\Facades\Curator;
+use Awcodes\Curator\Image\DecodeBudget;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Database\Eloquent\Builder;
@@ -87,6 +88,8 @@ class MediaController extends Controller
             return $expires === null ? $response : $this->keepPrivate($response, $expires);
         }
 
+        abort_unless($this->isWithinDecodeBudget($media), 422);
+
         $response = $glide->getServer($media->disk)->getImageResponse(
             $path,
             Arr::except($request->query(), [GlideManager::EXPIRES_PARAMETER, GlideManager::DISK_PARAMETER]),
@@ -146,6 +149,19 @@ class MediaController extends Controller
             ->orderByRaw('case when disk = ? then 0 else 1 end', [$defaultDisk])
             ->orderBy($query->getModel()->getQualifiedKeyName())
             ->first();
+    }
+
+    /**
+     * Glide decodes the whole image, so one whose stored size, or failing
+     * that its header, is over the decode budget is refused first.
+     */
+    protected function isWithinDecodeBudget(Media $media): bool
+    {
+        if (filled($media->width) && filled($media->height)) {
+            return DecodeBudget::allows((int) $media->width, (int) $media->height);
+        }
+
+        return DecodeBudget::allowsContents((string) Storage::disk($media->disk)->get($media->path));
     }
 
     /**

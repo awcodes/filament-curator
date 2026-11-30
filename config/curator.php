@@ -19,6 +19,13 @@ return [
         ],
     ],
     'glide_token' => env('CURATOR_GLIDE_TOKEN'),
+    'image' => [
+        // gd, imagick, vips or an Intervention driver class. Null falls back to the
+        // driver of a server config passed to Glide::serverConfig(), then to gd.
+        'driver' => env('CURATOR_IMAGE_DRIVER'),
+        // Images with more pixels than this are never decoded.
+        'max_source_pixels' => 50_000_000,
+    ],
     'model' => Awcodes\Curator\Models\Media::class,
     'path_generator' => null,
     'resource' => [

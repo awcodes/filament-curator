@@ -47,6 +47,22 @@ An app that supplies its own server with `Glide::serverConfig()` reads every dis
 - **Purge Glide's cache** (`storage/app/.cache` by default) and any CDN in front of the media route. Images transformed before the upgrade for disks other than the default sit in the shared cache folder, and copies of earlier permanent URLs for private media can stay in CDN and browser caches for up to a year.
 - **Rotate `CURATOR_GLIDE_TOKEN`** (`php artisan curator:token`) if earlier URLs for private media may have been shared. This invalidates every URL issued before, public ones included, so pages and content that stored Glide URLs need them rebuilt.
 
+## Image driver
+
+Curator reads and writes pixels with GD by default. To use Imagick (or vips, with `intervention/image-driver-vips` installed), set the driver in `config/curator.php`:
+
+```php
+'image' => [
+    'driver' => 'imagick',
+],
+```
+
+or with `CURATOR_IMAGE_DRIVER=imagick` in your `.env`. The one setting applies to Glide, uploads, placeholders and curations alike. When it isn't set, the `driver` of a config passed to `Glide::serverConfig()` is used.
+
+Every image Curator encodes is stripped of its metadata, on every driver and in every format. Photos often carry GPS positions and camera details in their EXIF data, and on Imagick, Curator 5 copied that data into every transformed image. The original file keeps its metadata, so keep originals of sensitive photos on a private disk.
+
+Images with more pixels than `curator.image.max_source_pixels` (50 megapixels by default) are never decoded: the media route refuses to transform them. Decoding allocates memory for every pixel, so this keeps one large upload from exhausting the server's memory.
+
 ## Supplying your own server
 
 Pass a Glide server configuration to the facade to take over how media is served:
