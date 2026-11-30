@@ -8,6 +8,7 @@ use ArrayObject;
 use Awcodes\Curator\Concerns\HasPackageFactory;
 use Awcodes\Curator\Facades\Curator;
 use Awcodes\Curator\Facades\Glide;
+use Awcodes\Curator\Image\Processors\ImageProcessor;
 use Awcodes\Curator\Observers\MediaObserver;
 use Carbon\CarbonInterface;
 use Closure;
@@ -280,13 +281,7 @@ class Media extends Model
                 $storage = Storage::disk($this->disk);
                 $key = 'placeholder:' . $this->name . $storage->lastModified($this->path);
 
-                return Cache::rememberForever($key, function () use ($storage): string {
-                    $manager = Glide::getServer()->getApi()->getImageManager();
-                    $image = $manager->read($storage->get($this->path));
-                    $placeholder = $image->scaleDown(400)->blur(10)->toJpeg(30)->toString();
-
-                    return 'data:image/jpeg;base64,' . base64_encode($placeholder);
-                });
+                return Cache::rememberForever($key, fn (): string => App::make(ImageProcessor::class)->placeholder((string) $storage->get($this->path)));
             }
         );
     }

@@ -9,6 +9,7 @@ use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use Intervention\Image\Drivers\Gd\Driver as GdDriver;
 use Intervention\Image\ImageManager;
 use Workbench\App\Models\Mediable;
 use Workbench\App\Models\Post;
@@ -153,10 +154,10 @@ class DatabaseSeeder extends Seeder
         $storage = Storage::disk($media->disk);
         $path = "/{$media->name}/post_thumbnail.webp";
 
-        $encoded = ImageManager::gd()
-            ->read($storage->get($media->path))
+        $encoded = ImageManager::usingDriver(GdDriver::class)
+            ->decodeBinary($storage->get($media->path))
             ->cover(320, 180)
-            ->toWebp(80);
+            ->encodeUsingFileExtension('webp', quality: 80);
 
         $storage->put($path, (string) $encoded, 'public');
 

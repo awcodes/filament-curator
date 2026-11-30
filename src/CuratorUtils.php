@@ -6,7 +6,7 @@ namespace Awcodes\Curator;
 
 use Awcodes\Curator\Enums\MimeType;
 use Awcodes\Curator\Facades\Curator;
-use Awcodes\Curator\Facades\Glide;
+use Awcodes\Curator\Image\Processors\ImageProcessor;
 use Awcodes\Curator\Models\Media;
 use Exception;
 use Illuminate\Support\Facades\App;
@@ -87,11 +87,10 @@ class CuratorUtils
         }
 
         if (Curator::isResizable($ext)) {
-            $manager = Glide::getServer()->getApi()->getImageManager();
-            $image = $manager->read($fileContents);
-            $width = $image->width();
-            $height = $image->height();
-            $exif = $image->exif();
+            $facts = App::make(ImageProcessor::class)->inspect($fileContents);
+            $width = $facts->width;
+            $height = $facts->height;
+            $exif = $facts->exif;
         }
 
         return [
