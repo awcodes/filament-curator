@@ -91,3 +91,58 @@ updates:
       github-actions:
         patterns:
           - "*"
+
+  # 6.x — the next major, built alongside 5.x until it becomes the default branch.
+  # Dependabot reads this file from the default branch only, so 6.x gets update PRs
+  # through these target-branch entries. When 6.x becomes the default, this file moves
+  # there: these entries lose their target-branch and the ones above gain
+  # `target-branch: "5.x"`.
+  #
+  # The Glide ignore stays until 6.x moves to Glide 4 and Intervention 4 in one
+  # deliberate PR, which removes it. cropperjs 2 is planned for 6.x, so it isn't ignored.
+  - package-ecosystem: composer
+    directory: "/"
+    target-branch: "6.x"
+    versioning-strategy: widen
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      - dependency-name: "league/glide"
+        versions: [">=4.0"]
+    groups:
+      dev-dependencies:
+        dependency-type: development
+      production-dependencies:
+        dependency-type: production
+
+  - package-ecosystem: npm
+    directory: "/"
+    target-branch: "6.x"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    ignore:
+      - dependency-name: "prettier-plugin-blade"
+        versions: [">=3.0.0"]
+    groups:
+      npm:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    target-branch: "6.x"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns:
+          - "*"
