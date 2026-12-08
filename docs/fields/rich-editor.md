@@ -65,7 +65,13 @@ The provider uploads to Curator's disk, directory and accepted types, and caps u
 
 Filament deletes attachments a saved document no longer uses by calling the provider's `cleanUpFileAttachments()`. Curator's does nothing there: the library is shared, so media stays until it is deleted from the library.
 
-If the editor uses `preventFileAttachmentPathTampering()`, allow the ids the provider resolves, since media inserted from the library was never uploaded to the record:
+### Tenancy
+
+With tenancy, the provider resolves only the current tenant's media, the same media the modal lists. Content is also rendered where there's no tenant, such as on a front end, and there the provider resolves any public media. So while a tenant is current, an editor that reads media ids through Curator's provider refuses to save content whose images name media of another tenant, or media that doesn't exist. Files uploaded in the editor, and ids already saved on the record, are let through. The check is added to every `RichEditor` and applies to those that get `CuratorFileAttachmentProvider` from a model's rich content attribute or from `AttachCuratorMediaPlugin::make()->storeMediaIds()` on the field.
+
+Content saved before 5.6.9 wasn't checked. If your panel has tenancy and you store media ids, look for images whose `data-id` names media of a tenant other than the record's.
+
+If the editor uses `preventFileAttachmentPathTampering()`, allow the ids the provider resolves, since media inserted from the library was never uploaded to the record. The provider only resolves the current tenant's media, so this refuses other tenants' media too:
 
 ```php
 ->preventFileAttachmentPathTampering(allowFilePathUsing: fn (string $file): bool => $provider->findMedia($file) !== null)
