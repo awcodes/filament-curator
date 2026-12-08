@@ -28,6 +28,9 @@ return [
     'curations' => [
         'button_label' => 'Create Curation',
     ],
+    'validation' => [
+        'media_not_permitted' => 'The :attribute field contains media that is not permitted.',
+    ],
     'multi_upload' => [
         'action_label' => 'Upload Multiple',
         'modal_heading' => 'Upload Multiple Files',

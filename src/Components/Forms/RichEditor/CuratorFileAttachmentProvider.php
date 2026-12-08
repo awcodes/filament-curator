@@ -7,11 +7,14 @@ namespace Awcodes\Curator\Components\Forms\RichEditor;
 use Awcodes\Curator\Components\Forms\Uploader;
 use Awcodes\Curator\Facades\Curator;
 use Awcodes\Curator\Models\Media;
+use Awcodes\Curator\Support\MediaScope;
 use Closure;
 use Filament\Forms\Components\RichEditor\FileAttachmentProviders\Contracts\FileAttachmentProvider;
 use Filament\Forms\Components\RichEditor\RichContentAttribute;
 use Filament\Schemas\Schema;
 use Filament\Support\Concerns\EvaluatesClosures;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\App;
 use Illuminate\Validation\ValidationException;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -25,7 +28,9 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
  * editor are added to the library the way the panel's uploader adds them.
  *
  * The key comes from client-submitted content, so only public media resolves: a key naming private media gets no
- * URL. Uploads are stored publicly for the same reason.
+ * URL. Uploads are stored publicly for the same reason. When Curator's tenant filter applies and a tenant is current,
+ * only that tenant's media resolves, as in the picker. Content is rendered without a tenant too, such as on a front
+ * end, so the editor also refuses to save keys of another tenant's media: see MediaIdsRule.
  *
  * cleanUpFileAttachments() does nothing. Filament calls it to delete the attachments a saved document no longer
  * uses, which suits files owned by one record and not a library shared between them.
@@ -104,17 +109,27 @@ class CuratorFileAttachmentProvider implements FileAttachmentProvider
     }
 
     /**
-     * The public media item a key names, or null.
+     * The public media item a key names, of the current tenant when tenancy applies, or null.
      */
     public function findMedia(mixed $key): ?Media
+    {
+        $media = $this->findTenantMedia($key);
+
+        return $media?->isPublic() ? $media : null;
+    }
+
+    /**
+     * The media item a key names, whatever its visibility, of the current tenant when tenancy applies, or null.
+     */
+    public function findTenantMedia(mixed $key): ?Media
     {
         if (! is_int($key) && (! is_string($key) || $key === '')) {
             return null;
         }
 
-        $media = App::make(Media::class)::query()->whereKey($key)->first();
+        $media = $this->query()->whereKey($key)->first();
 
-        return $media instanceof Media && $media->isPublic() ? $media : null;
+        return $media instanceof Media ? $media : null;
     }
 
     public function getFileAttachmentUrl(mixed $file): ?string
@@ -165,6 +180,25 @@ class CuratorFileAttachmentProvider implements FileAttachmentProvider
     }
 
     public function cleanUpFileAttachments(array $exceptIds): void {}
+
+    /**
+     * Media of the current tenant when Curator's tenant filter applies, otherwise all media. Without a current tenant,
+     * as when content is rendered outside a panel, nothing is filtered, so that saved content still renders.
+     *
+     * @return Builder<Media>
+     */
+    protected function query(): Builder
+    {
+        if (! Curator::isTenantAware() || ! filament()->hasTenancy() || ! filament()->getTenant() instanceof Model) {
+            return App::make(Media::class)::query();
+        }
+
+        return (new MediaScope(
+            disk: $this->getDiskName(),
+            isTenantAware: true,
+            tenantOwnershipRelationshipName: Curator::getTenantName(),
+        ))->tenantQuery();
+    }
 
     /**
      * The panel's uploader, so editor uploads get the same type detection, SVG sanitizing, naming and paths. It sits

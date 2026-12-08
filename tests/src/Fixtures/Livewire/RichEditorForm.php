@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Awcodes\Curator\Tests\Fixtures\Livewire;
 
+use Closure;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\RichEditor;
@@ -27,6 +28,8 @@ class RichEditorForm extends Component implements HasActions, HasSchemas
      */
     public mixed $record = null;
 
+    public static ?Closure $configureEditor = null;
+
     public ?array $data = [];
 
     public mixed $saved = null;
@@ -41,7 +44,7 @@ class RichEditorForm extends Component implements HasActions, HasSchemas
     public function form(Schema $schema): Schema
     {
         return $schema
-            ->components([RichEditor::make('content')])
+            ->components([tap(RichEditor::make('content'), fn (RichEditor $editor): mixed => static::$configureEditor ? (static::$configureEditor)($editor) : null)])
             ->model($this->record)
             ->statePath('data');
     }

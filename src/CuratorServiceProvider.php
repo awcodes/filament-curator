@@ -8,6 +8,7 @@ use Awcodes\Curator\Commands\GenerateGlideTokenCommand;
 use Awcodes\Curator\Commands\InstallCommand;
 use Awcodes\Curator\Commands\RepairExtensionsCommand;
 use Awcodes\Curator\Commands\SanitizeSvgsCommand;
+use Awcodes\Curator\Components\Forms\RichEditor\MediaIdsRule;
 use Awcodes\Curator\Components\Modals\CuratorCuration;
 use Awcodes\Curator\Components\Modals\CuratorPanel;
 use Awcodes\Curator\Config\CurationManager;
@@ -22,6 +23,7 @@ use Awcodes\Curator\Resources\Media\Schemas\MediaForm;
 use Awcodes\Curator\Resources\Media\Tables\MediaTable;
 use Awcodes\Curator\View\Components\Curation;
 use Awcodes\Curator\View\Components\Glider;
+use Filament\Forms\Components\RichEditor;
 use Filament\Support\Assets\AlpineComponent;
 use Filament\Support\Assets\Js;
 use Filament\Support\Facades\FilamentAsset;
@@ -135,6 +137,8 @@ class CuratorServiceProvider extends PackageServiceProvider
 
         Blade::component(class: 'curator-glider', alias: Glider::class);
         Blade::component(class: 'curator-curation', alias: Curation::class);
+
+        RichEditor::configureUsing(MediaIdsRule::register(...));
 
         FilamentAsset::register([
             AlpineComponent::make(id: 'curation', path: __DIR__ . '/../resources/dist/curation.js'),
