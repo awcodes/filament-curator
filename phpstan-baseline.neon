@@ -270,8 +270,3 @@ parameters:
 			count: 1
 			path: src/Resources/Media/Schemas/MediaForm.php
 
-		-
-			message: '#^Access to an undefined property Filament\\Tables\\Contracts\\HasTable\:\:\$layoutView\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/Resources/Media/Tables/MediaTable.php
