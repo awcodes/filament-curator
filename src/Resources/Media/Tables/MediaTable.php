@@ -23,7 +23,7 @@ class MediaTable
 
         return $table
             ->columns(
-                $livewire->layoutView === 'grid'
+                (property_exists($livewire, 'layoutView') && $livewire->layoutView === 'grid')
                     ? static::getDefaultGridTableColumns()
                     : static::getDefaultTableColumns(),
             )
@@ -39,7 +39,7 @@ class MediaTable
             ])
             ->defaultSort('created_at', 'desc')
             ->contentGrid(function () use ($livewire): ?array {
-                if ($livewire->layoutView === 'grid') {
+                if (property_exists($livewire, 'layoutView') && $livewire->layoutView === 'grid') {
                     return [
                         'md' => 2,
                         'lg' => 3,

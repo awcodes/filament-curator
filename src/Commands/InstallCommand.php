@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Awcodes\Curator\Commands;
 
+use Awcodes\Curator\Models\Media;
 use Filament\Support\Commands\Concerns\CanManipulateFiles;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
@@ -90,7 +91,7 @@ class InstallCommand extends Command
             $this->replaceInFile(
                 config_path('curator.php'),
                 [
-                    'Awcodes\\Curator\\Models\\Media::class' => 'App\\Models\\Media::class',
+                    Media::class . '::class' => 'App\\Models\\Media::class',
                 ]
             );
 
