@@ -293,13 +293,16 @@ class Uploader extends FileUpload
     /**
      * Matches the way Laravel's `mimetypes` rule accepts a file, including
      * refusing a PHP extension unless `php` is listed, but on the detected
-     * type.
+     * type. The PHP list adds the `pht` and `phps` handler aliases to
+     * Laravel's. It is deliberately narrower than the executable extensions
+     * in MimeType, which are never kept on a stored file anyway: refusing
+     * them all would reject scripts uploaded as plain text.
      *
      * @param  array<int, string>  $acceptedTypes
      */
     public function isAcceptedFile(TemporaryUploadedFile $file, array $acceptedTypes): bool
     {
-        $phpExtensions = ['php', 'php3', 'php4', 'php5', 'php7', 'php8', 'phtml', 'phar'];
+        $phpExtensions = ['php', 'php3', 'php4', 'php5', 'php7', 'php8', 'phtml', 'pht', 'phps', 'phar'];
 
         if (! in_array('php', $acceptedTypes, true) && in_array(mb_strtolower(trim($file->getClientOriginalExtension())), $phpExtensions, true)) {
             return false;

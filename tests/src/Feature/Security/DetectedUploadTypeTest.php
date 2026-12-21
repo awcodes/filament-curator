@@ -111,14 +111,20 @@ test('accepted types are matched against the detected type, with wildcards', fun
     'wildcard' => [['image/*']],
 ]);
 
-test('a php extension is rejected unless php is accepted', function () {
+test('a php extension is rejected unless php is accepted', function (string $filename) {
     Livewire::test(CreateMedia::class)
-        ->set('data.file', UploadedFile::fake()->createWithContent('photo.php', detectedUploadTypeJpeg())->mimeType('image/jpeg'))
+        ->set('data.file', UploadedFile::fake()->createWithContent($filename, detectedUploadTypeJpeg())->mimeType('image/jpeg'))
         ->call('create')
         ->assertHasFormErrors(['file']);
 
     expect(Media::query()->count())->toBe(0);
-});
+})->with([
+    'php' => 'photo.php',
+    'phtml' => 'photo.phtml',
+    'pht' => 'photo.pht',
+    'phps' => 'photo.phps',
+    'uppercase' => 'photo.PHT',
+]);
 
 test('an svg with a leading comment and a script is stored as a sanitized svg whatever type is declared', function (string $declaredType) {
     $content = "<!-- icon -->\n<svg xmlns=\"http://www.w3.org/2000/svg\"><script>alert(1)</script><rect width=\"1\" height=\"1\"/></svg>";
