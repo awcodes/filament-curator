@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 use Awcodes\Curator\Components\Forms\RichEditor\CuratorFileAttachmentProvider;
 use Awcodes\Curator\Models\Media;
+use Awcodes\Curator\Tests\Fixtures\Policies\MediaCreateAllowedPolicy;
+use Awcodes\Curator\Tests\Fixtures\Policies\MediaCreateDeniedPolicy;
+use Filament\Notifications\Notification;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Features\SupportFileUploads\FileUploadConfiguration;
@@ -74,6 +78,26 @@ test('an upload larger than the maximum size is refused', function () {
         ->toThrow(ValidationException::class);
 
     expect(Media::query()->count())->toBe(0);
+});
+
+test('an upload is refused before it is stored when the policy denies create', function () {
+    Gate::policy(Media::class, MediaCreateDeniedPolicy::class);
+
+    expect(fn () => CuratorFileAttachmentProvider::make()->saveUploadedFileAttachment(editorUpload(UploadedFile::fake()->image('photo.jpg', 120, 80))))
+        ->toThrow(ValidationException::class);
+
+    Notification::assertNotified('This action is unauthorized.');
+
+    expect(Media::query()->count())->toBe(0)
+        ->and(Storage::disk('public')->allFiles())->toBe([]);
+});
+
+test('an upload is added to the library when the policy allows create', function () {
+    Gate::policy(Media::class, MediaCreateAllowedPolicy::class);
+
+    CuratorFileAttachmentProvider::make()->saveUploadedFileAttachment(editorUpload(UploadedFile::fake()->image('photo.jpg', 120, 80)));
+
+    expect(Media::query()->count())->toBe(1);
 });
 
 test('an uploaded SVG is sanitized before it is stored', function () {

@@ -196,6 +196,7 @@ class CuratorPanel extends Component implements HasActions, HasSchemas
             ->statePath('panelData')
             ->schema([
                 Uploader::make('files_to_add')
+                    ->visible(fn (): bool => $this->canUpload())
                     ->hiddenLabel()
                     ->multiple()
                     ->when(! $this->isMultiple, fn (Uploader $uploader): Uploader => $uploader->maxFiles(1))
@@ -302,6 +303,7 @@ class CuratorPanel extends Component implements HasActions, HasSchemas
             ->size('sm')
             ->color('primary')
             ->label(trans('curator::views.panel.add_files'))
+            ->authorize(fn (): bool => $this->canUpload())
             ->visible(fn (): bool => count($this->form->getRawState()['files_to_add'] ?? []) !== 0)
             ->disabled(fn (): bool => count($this->form->getRawState()['files_to_add'] ?? []) === 0)
             ->action(function () use ($insertAfter): void {
@@ -488,7 +490,9 @@ class CuratorPanel extends Component implements HasActions, HasSchemas
 
     public function render(): View
     {
-        return view('curator::livewire.curator-panel');
+        return view('curator::livewire.curator-panel', [
+            'canUpload' => $this->canUpload(),
+        ]);
     }
 
     /**
@@ -615,8 +619,21 @@ class CuratorPanel extends Component implements HasActions, HasSchemas
         return $resource::can($ability, $record) ? $record : null;
     }
 
+    /**
+     * Uploading adds to the library, so it needs the same permission as the resource's create page. Without a
+     * policy, everyone may upload.
+     */
+    protected function canUpload(): bool
+    {
+        return App::make(MediaResource::class)::canCreate();
+    }
+
     protected function createMediaFiles(): array
     {
+        if (! $this->canUpload()) {
+            return [];
+        }
+
         // A panel limited to a directory without naming one lists nothing, so it takes no uploads either.
         if (! $this->getMediaScope()->allowsDirectory($this->directory)) {
             return [];
