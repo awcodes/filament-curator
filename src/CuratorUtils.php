@@ -37,8 +37,8 @@ class CuratorUtils
         if (str_starts_with($path, 'http')) {
             try {
                 $fileContents = file_get_contents($path);
-            } catch (Exception) {
-                throw new Exception("Could not download file from {$path}");
+            } catch (Exception $e) {
+                throw new Exception("Could not download file from {$path}", previous: $e);
             }
         } else {
             $fileContents = file_get_contents($path);
