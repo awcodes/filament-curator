@@ -268,25 +268,27 @@
                         </template>
                     </div>
                 </div>
-                <div class="flex flex-col h-full overflow-y-auto">
-                    <h4 class="font-bold p-4 pb-0 mb-0">
-                        {{ trans('curator::views.panel.add_files') }}
-                    </h4>
+                @if ($canUpload)
+                    <div class="flex flex-col h-full overflow-y-auto">
+                        <h4 class="font-bold p-4 pb-0 mb-0">
+                            {{ trans('curator::views.panel.add_files') }}
+                        </h4>
 
-                    <div class="flex items-center px-4 pb-2 justify-start gap-2">
-                        @if ( $this->addFilesAction->isVisible())
-                            {{ $this->addFilesAction }}
-                            {{ $this->addInsertFilesAction }}
-                        @endif
-                    </div>
-
-                    <div class="flex-1 overflow-auto px-4 pb-4">
-                        <div class="mt-px">
-                            {{ $this->form }}
+                        <div class="flex items-center px-4 pb-2 justify-start gap-2">
+                            @if ( $this->addFilesAction->isVisible())
+                                {{ $this->addFilesAction }}
+                                {{ $this->addInsertFilesAction }}
+                            @endif
                         </div>
-                    </div>
 
-                </div>
+                        <div class="flex-1 overflow-auto px-4 pb-4">
+                            <div class="mt-px">
+                                {{ $this->form }}
+                            </div>
+                        </div>
+
+                    </div>
+                @endif
             </div>
         </div>
         <!-- End Sidebar -->

@@ -7,10 +7,12 @@ namespace Awcodes\Curator\Components\Forms\RichEditor;
 use Awcodes\Curator\Components\Forms\Uploader;
 use Awcodes\Curator\Facades\Curator;
 use Awcodes\Curator\Models\Media;
+use Awcodes\Curator\Resources\Media\MediaResource;
 use Awcodes\Curator\Support\MediaScope;
 use Closure;
 use Filament\Forms\Components\RichEditor\FileAttachmentProviders\Contracts\FileAttachmentProvider;
 use Filament\Forms\Components\RichEditor\RichContentAttribute;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Schema;
 use Filament\Support\Concerns\EvaluatesClosures;
 use Illuminate\Database\Eloquent\Builder;
@@ -138,12 +140,25 @@ class CuratorFileAttachmentProvider implements FileAttachmentProvider
     }
 
     /**
-     * @throws ValidationException when the upload is too large, of a type the library doesn't accept, or an SVG that
-     *                             cannot be sanitized
+     * @throws ValidationException when the user may not create media, or the upload is too large, of a type the
+     *                             library doesn't accept, or an SVG that cannot be sanitized
      */
     public function saveUploadedFileAttachment(TemporaryUploadedFile $file): mixed
     {
         $uploader = $this->makeUploader();
+
+        // This has to throw: Filament stores the file itself when a provider returns nothing.
+        if (! App::make(MediaResource::class)::canCreate()) {
+            // The error belongs to this provider's own uploader, so the form has no field to show it on.
+            Notification::make('curator_upload_denied')
+                ->title(__('This action is unauthorized.'))
+                ->danger()
+                ->send();
+
+            throw ValidationException::withMessages([
+                $uploader->getStatePath() => __('This action is unauthorized.'),
+            ]);
+        }
 
         if ($file->getSize() > $this->getMaxSize() * 1024) {
             throw ValidationException::withMessages([
