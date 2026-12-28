@@ -5,10 +5,15 @@ declare(strict_types=1);
 return [
     'columns' => [
         'url' => 'رابط',
-        'name' => 'الإسم',
-        'ext' => 'الإمتداد',
+        'name' => 'الاسم',
+        'ext' => 'الامتداد',
         'disk' => 'القرص',
         'directory' => 'المجلد',
+        'visibility' => 'الظهور',
+        'size' => 'الحجم',
+        'width' => 'العرض',
+        'height' => 'الارتفاع',
+        'dimensions' => 'الأبعاد',
         'created_at' => 'تاريخ الإنشاء',
     ],
     'actions' => [
