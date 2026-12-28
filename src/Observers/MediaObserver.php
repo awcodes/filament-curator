@@ -185,8 +185,10 @@ class MediaObserver
 
         foreach ($curations as $index => $item) {
             $curation = is_array($item) ? ($item['curation'] ?? null) : null;
-
-            if (! is_array($curation) || ! is_string($curation['path'] ?? null)) {
+            if (! is_array($curation)) {
+                continue;
+            }
+            if (! is_string($curation['path'] ?? null)) {
                 continue;
             }
 

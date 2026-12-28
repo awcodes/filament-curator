@@ -91,7 +91,7 @@ class InstallCommand extends Command
             $this->replaceInFile(
                 config_path('curator.php'),
                 [
-                    '\\Awcodes\\Curator\\Models\\Media::class' => '\\App\\Models\\Media::class',
+                    \Awcodes\Curator\Models\Media::class . '::class' => '\\App\\Models\\Media::class',
                 ]
             );
 
