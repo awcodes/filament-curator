@@ -100,6 +100,31 @@ test('an upload is added to the library when the policy allows create', function
     expect(Media::query()->count())->toBe(1);
 });
 
+test('a refused upload tells the user why', function (Closure $provider, Closure $file, string $message) {
+    expect(fn () => $provider()->saveUploadedFileAttachment(editorUpload($file())))->toThrow(ValidationException::class);
+
+    Notification::assertNotified($message);
+
+    expect(Media::query()->count())->toBe(0)
+        ->and(Storage::disk('public')->allFiles())->toBe([]);
+})->with([
+    'too large' => [
+        fn () => CuratorFileAttachmentProvider::make()->maxSize(1),
+        fn () => UploadedFile::fake()->image('large.jpg', 400, 400)->size(20),
+        'The file field must not be greater than 1 kilobytes.',
+    ],
+    'wrong type' => [
+        fn () => CuratorFileAttachmentProvider::make()->acceptedFileTypes(['image/jpeg']),
+        fn () => UploadedFile::fake()->image('photo.png', 20, 20),
+        'The file field must be a file of type: image/jpeg.',
+    ],
+    'unsanitizable SVG' => [
+        fn () => CuratorFileAttachmentProvider::make()->acceptedFileTypes(['image/svg+xml']),
+        fn () => UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><rect'),
+        'The file failed to upload.',
+    ],
+]);
+
 test('an uploaded SVG is sanitized before it is stored', function () {
     $key = CuratorFileAttachmentProvider::make()
         ->acceptedFileTypes(['image/svg+xml'])

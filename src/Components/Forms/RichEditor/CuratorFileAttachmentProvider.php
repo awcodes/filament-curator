@@ -145,16 +145,40 @@ class CuratorFileAttachmentProvider implements FileAttachmentProvider
      */
     public function saveUploadedFileAttachment(TemporaryUploadedFile $file): mixed
     {
+        try {
+            return $this->storeUploadedFileAttachment($file);
+        } catch (ValidationException $exception) {
+            // The error belongs to this provider's own uploader, so the form has no field to show it on.
+            Notification::make('curator_upload_refused')
+                ->title($exception->validator->errors()->first())
+                ->danger()
+                ->send();
+
+            throw $exception;
+        }
+    }
+
+    public function getDefaultFileAttachmentVisibility(): ?string
+    {
+        return 'public';
+    }
+
+    public function isExistingRecordRequiredToSaveNewFileAttachments(): bool
+    {
+        return false;
+    }
+
+    public function cleanUpFileAttachments(array $exceptIds): void {}
+
+    /**
+     * @throws ValidationException
+     */
+    protected function storeUploadedFileAttachment(TemporaryUploadedFile $file): mixed
+    {
         $uploader = $this->makeUploader();
 
         // This has to throw: Filament stores the file itself when a provider returns nothing.
         if (! App::make(MediaResource::class)::canCreate()) {
-            // The error belongs to this provider's own uploader, so the form has no field to show it on.
-            Notification::make('curator_upload_denied')
-                ->title(__('This action is unauthorized.'))
-                ->danger()
-                ->send();
-
             throw ValidationException::withMessages([
                 $uploader->getStatePath() => __('This action is unauthorized.'),
             ]);
@@ -183,18 +207,6 @@ class CuratorFileAttachmentProvider implements FileAttachmentProvider
 
         return App::make(Media::class)::query()->create($attributes)->getKey();
     }
-
-    public function getDefaultFileAttachmentVisibility(): ?string
-    {
-        return 'public';
-    }
-
-    public function isExistingRecordRequiredToSaveNewFileAttachments(): bool
-    {
-        return false;
-    }
-
-    public function cleanUpFileAttachments(array $exceptIds): void {}
 
     /**
      * Media of the current tenant when Curator's tenant filter applies, otherwise all media. Without a current tenant,
